@@ -1,3 +1,4 @@
+
 import java.util.Scanner;
 import java.util.ArrayList;
 import java.io.FileWriter;
@@ -13,8 +14,11 @@ public class Main {
 
     static Scanner sc = new Scanner(System.in);
 
-    static ArrayList<String> transactions = new ArrayList<String>();
-    static ArrayList<String> budgets = new ArrayList<String>();
+    static ArrayList<Transaction> transactions =
+            new ArrayList<Transaction>();
+
+    static ArrayList<String> budgets =
+            new ArrayList<String>();
 
     static DateTimeFormatter formatter =
             DateTimeFormatter.ofPattern("dd-MM-yyyy");
@@ -28,7 +32,7 @@ public class Main {
         loadTransactions();
         loadBudgets();
 
-        int choice;
+        int choice = 0;
 
         do {
             System.out.println("\n===== SPENDWISE =====");
@@ -45,6 +49,7 @@ public class Main {
             System.out.println("11. Filter Transactions by Type");
             System.out.println("12. Filter Transactions by Month");
             System.out.println("13. Search Transactions by Date Range");
+            System.out.println("14. Delete Transaction");
 
             System.out.print("Enter your choice: ");
             choice = readInt();
@@ -103,8 +108,14 @@ public class Main {
                     searchByDateRange();
                     break;
 
+                case 14:
+                    deleteTransaction();
+                    break;
+
                 default:
-                    System.out.println("Invalid choice! Please choose 1-13.");
+                    System.out.println(
+                        "Invalid choice! Please choose 1-14."
+                    );
             }
 
         } while (choice != 7);
@@ -112,27 +123,38 @@ public class Main {
         sc.close();
     }
 
-    // Version 8.0 - Safe integer input
+    // Safe integer input
     static int readInt() {
 
         while (true) {
 
+            if (!sc.hasNext()) {
+                System.out.println("\nNo more input available. Exiting.");
+                System.exit(0);
+            }
+
             if (sc.hasNextInt()) {
                 return sc.nextInt();
-            } else {
-                System.out.println(
-                    "Invalid input! Please enter a whole number."
-                );
-                sc.next();
-                System.out.print("Try again: ");
             }
+
+            System.out.println(
+                "Invalid input! Please enter a whole number."
+            );
+
+            sc.next();
+            System.out.print("Try again: ");
         }
     }
 
-    // Version 8.0 - Safe decimal input
+    // Safe decimal input
     static double readDouble() {
 
         while (true) {
+
+            if (!sc.hasNext()) {
+                System.out.println("\nNo more input available. Exiting.");
+                System.exit(0);
+            }
 
             if (sc.hasNextDouble()) {
 
@@ -140,11 +162,11 @@ public class Main {
 
                 if (Double.isFinite(amount) && amount > 0) {
                     return amount;
-                } else {
-                    System.out.println(
-                        "Amount must be a valid number greater than zero."
-                    );
                 }
+
+                System.out.println(
+                    "Amount must be a valid number greater than zero."
+                );
 
             } else {
 
@@ -159,7 +181,7 @@ public class Main {
         }
     }
 
-    // Version 8.0 - Validate month and year
+    // Validate month and year
     static boolean isValidMonthYear(int month, int year) {
 
         if (month < 1 || month > 12 || year < 1) {
@@ -173,20 +195,37 @@ public class Main {
     // Load saved transactions
     static void loadTransactions() {
 
-        try {
-            BufferedReader br =
-                    new BufferedReader(new FileReader("transactions.txt"));
+        try (BufferedReader br =
+                new BufferedReader(new FileReader("transactions.txt"))) {
 
             String line;
 
             while ((line = br.readLine()) != null) {
 
                 if (!line.trim().isEmpty()) {
-                    transactions.add(line);
+
+                    String[] data = line.split("\\|", -1);
+
+                    if (data.length == 4) {
+
+                        try {
+                            Transaction t = new Transaction(
+                                data[0],
+                                Double.parseDouble(data[1]),
+                                data[2],
+                                data[3]
+                            );
+
+                            transactions.add(t);
+
+                        } catch (NumberFormatException e) {
+                            System.out.println(
+                                "Skipping invalid transaction record."
+                            );
+                        }
+                    }
                 }
             }
-
-            br.close();
 
             System.out.println("Previous transactions loaded!");
 
@@ -199,9 +238,8 @@ public class Main {
     // Load saved budgets
     static void loadBudgets() {
 
-        try {
-            BufferedReader br =
-                    new BufferedReader(new FileReader("budget.txt"));
+        try (BufferedReader br =
+                new BufferedReader(new FileReader("budget.txt"))) {
 
             String line;
 
@@ -211,8 +249,6 @@ public class Main {
                     budgets.add(line);
                 }
             }
-
-            br.close();
 
             System.out.println("Previous budgets loaded!");
 
@@ -306,24 +342,23 @@ public class Main {
         LocalDate today = LocalDate.now();
         String date = today.format(formatter);
 
-        String record =
-                type + "|" + amount + "|" + category + "|" + date;
+        Transaction t = new Transaction(
+            type, amount, category, date
+        );
 
-        try {
-            FileWriter fw =
-                    new FileWriter("transactions.txt", true);
+        try (FileWriter fw =
+                new FileWriter("transactions.txt", true)) {
 
-            fw.write(record + "\n");
-            fw.close();
+            fw.write(t.toFileString() + System.lineSeparator());
 
-            transactions.add(record);
+            transactions.add(t);
 
             System.out.println(type + " added successfully!");
             System.out.println("Transaction saved!");
 
         } catch (IOException e) {
 
-            System.out.println("Error saving transaction.");
+            System.out.println("Error saving transaction: " + e.getMessage());
         }
     }
 
@@ -332,22 +367,13 @@ public class Main {
 
         System.out.println("\n--- TRANSACTION HISTORY ---");
 
-        if (transactions.size() == 0) {
-
+        if (transactions.isEmpty()) {
             System.out.println("No transactions found.");
             return;
         }
 
         for (int i = 0; i < transactions.size(); i++) {
-
-            String[] data = transactions.get(i).split("\\|");
-
-            System.out.println(
-                (i + 1) + ". " + data[0] +
-                " | Rs." + data[1] +
-                " | Category: " + data[2] +
-                " | Date: " + data[3]
-            );
+            transactions.get(i).displayTransaction(i + 1);
         }
     }
 
@@ -357,16 +383,13 @@ public class Main {
         double income = 0;
         double expense = 0;
 
-        for (String record : transactions) {
+        for (Transaction t : transactions) {
 
-            String[] data = record.split("\\|");
-            double amount = Double.parseDouble(data[1]);
+            if (t.type.equals("Income")) {
+                income += t.amount;
 
-            if (data[0].equals("Income")) {
-                income += amount;
-
-            } else if (data[0].equals("Expense")) {
-                expense += amount;
+            } else if (t.type.equals("Expense")) {
+                expense += t.amount;
             }
         }
 
@@ -392,22 +415,18 @@ public class Main {
         double income = 0;
         double expense = 0;
 
-        for (String record : transactions) {
+        for (Transaction t : transactions) {
 
-            String[] data = record.split("\\|");
-
-            LocalDate date = LocalDate.parse(data[3], formatter);
+            LocalDate date = LocalDate.parse(t.date, formatter);
 
             if (date.getMonthValue() == month &&
                 date.getYear() == year) {
 
-                double amount = Double.parseDouble(data[1]);
+                if (t.type.equals("Income")) {
+                    income += t.amount;
 
-                if (data[0].equals("Income")) {
-                    income += amount;
-
-                } else if (data[0].equals("Expense")) {
-                    expense += amount;
+                } else if (t.type.equals("Expense")) {
+                    expense += t.amount;
                 }
             }
         }
@@ -439,32 +458,25 @@ public class Main {
         double[] totals = new double[5];
         double totalExpenses = 0;
 
-        for (String record : transactions) {
+        for (Transaction t : transactions) {
 
-            String[] data = record.split("\\|");
-
-            if (data[0].equals("Expense")) {
+            if (t.type.equals("Expense")) {
 
                 LocalDate date =
-                        LocalDate.parse(data[3], formatter);
+                        LocalDate.parse(t.date, formatter);
 
                 if (date.getMonthValue() == month &&
                     date.getYear() == year) {
 
-                    double amount =
-                            Double.parseDouble(data[1]);
-
-                    String category = data[2];
-
                     for (int i = 0; i < categories.length; i++) {
 
-                        if (category.equals(categories[i])) {
-                            totals[i] += amount;
+                        if (t.category.equals(categories[i])) {
+                            totals[i] += t.amount;
                             break;
                         }
                     }
 
-                    totalExpenses += amount;
+                    totalExpenses += t.amount;
                 }
             }
         }
@@ -550,25 +562,22 @@ public class Main {
         }
 
         saveBudgets();
-
-        System.out.println("Monthly budget saved successfully!");
     }
 
     // Save budgets permanently
     static void saveBudgets() {
 
-        try {
-            FileWriter fw = new FileWriter("budget.txt");
+        try (FileWriter fw = new FileWriter("budget.txt")) {
 
             for (String budget : budgets) {
-                fw.write(budget + "\n");
+                fw.write(budget + System.lineSeparator());
             }
 
-            fw.close();
+            System.out.println("Monthly budget saved successfully!");
 
         } catch (IOException e) {
 
-            System.out.println("Error saving budget.");
+            System.out.println("Error saving budget: " + e.getMessage());
         }
     }
 
@@ -591,6 +600,10 @@ public class Main {
 
             String[] data = record.split("\\|");
 
+            if (data.length != 3) {
+                continue;
+            }
+
             int savedMonth = Integer.parseInt(data[0]);
             int savedYear = Integer.parseInt(data[1]);
 
@@ -602,26 +615,23 @@ public class Main {
         }
 
         if (budgetAmount == -1) {
-
             System.out.println("No budget set for this month.");
             return;
         }
 
         double totalExpenses = 0;
 
-        for (String record : transactions) {
+        for (Transaction t : transactions) {
 
-            String[] data = record.split("\\|");
-
-            if (data[0].equals("Expense")) {
+            if (t.type.equals("Expense")) {
 
                 LocalDate date =
-                        LocalDate.parse(data[3], formatter);
+                        LocalDate.parse(t.date, formatter);
 
                 if (date.getMonthValue() == month &&
                     date.getYear() == year) {
 
-                    totalExpenses += Double.parseDouble(data[1]);
+                    totalExpenses += t.amount;
                 }
             }
         }
@@ -655,41 +665,33 @@ public class Main {
         }
     }
 
-    // Version 7.0 - Search transactions by category
+    // Search transactions by category
     static void searchByCategory() {
 
         System.out.print("Enter category to search: ");
         String category = sc.next();
 
         boolean found = false;
+        int number = 1;
 
         System.out.println("\n--- CATEGORY SEARCH RESULTS ---");
 
-        for (String record : transactions) {
+        for (Transaction t : transactions) {
 
-            String[] data = record.split("\\|");
-
-            if (data[2].equalsIgnoreCase(category)) {
-
-                System.out.println(
-                    data[0] + " | Rs." + data[1] +
-                    " | Category: " + data[2] +
-                    " | Date: " + data[3]
-                );
-
+            if (t.category.equalsIgnoreCase(category)) {
+                t.displayTransaction(number++);
                 found = true;
             }
         }
 
         if (!found) {
-
             System.out.println(
                 "No transactions found for this category."
             );
         }
     }
 
-    // Version 7.0 - Filter transactions by type
+    // Filter transactions by type
     static void filterByType() {
 
         System.out.println("\n1. Income");
@@ -707,43 +709,33 @@ public class Main {
             type = "Expense";
 
         } else {
-
             System.out.println("Invalid choice!");
             return;
         }
 
         boolean found = false;
+        int number = 1;
 
         System.out.println(
             "\n--- " + type.toUpperCase() + " TRANSACTIONS ---"
         );
 
-        for (String record : transactions) {
+        for (Transaction t : transactions) {
 
-            String[] data = record.split("\\|");
-
-            if (data[0].equals(type)) {
-
-                System.out.println(
-                    data[0] + " | Rs." + data[1] +
-                    " | Category: " + data[2] +
-                    " | Date: " + data[3]
-                );
-
+            if (t.type.equals(type)) {
+                t.displayTransaction(number++);
                 found = true;
             }
         }
 
         if (!found) {
-
             System.out.println(
-                "No " + type.toLowerCase() +
-                " transactions found."
+                "No " + type.toLowerCase() + " transactions found."
             );
         }
     }
 
-    // Version 7.0 - Filter transactions by month and year
+    // Filter transactions by month and year
     static void filterByMonth() {
 
         System.out.print("Enter month (1-12): ");
@@ -757,52 +749,44 @@ public class Main {
         }
 
         boolean found = false;
+        int number = 1;
 
         System.out.println("\n--- MONTHLY TRANSACTIONS ---");
         System.out.println("Month: " + month + "/" + year);
 
-        for (String record : transactions) {
+        for (Transaction t : transactions) {
 
-            String[] data = record.split("\\|");
-
-            LocalDate date =
-                    LocalDate.parse(data[3], formatter);
+            LocalDate date = LocalDate.parse(t.date, formatter);
 
             if (date.getMonthValue() == month &&
                 date.getYear() == year) {
 
-                System.out.println(
-                    data[0] + " | Rs." + data[1] +
-                    " | Category: " + data[2] +
-                    " | Date: " + data[3]
-                );
-
+                t.displayTransaction(number++);
                 found = true;
             }
         }
 
         if (!found) {
-
             System.out.println(
                 "No transactions found for this month."
             );
         }
     }
 
-    // Version 9.0 - Search transactions between two dates (inclusive)
+    // Search transactions between two dates
     static void searchByDateRange() {
 
         LocalDate startDate;
         LocalDate endDate;
 
-        // Read and validate the start date
         while (true) {
 
             System.out.print("Enter start date (dd-MM-yyyy): ");
             String startText = sc.next();
 
             try {
-                startDate = LocalDate.parse(startText, inputDateFormatter);
+                startDate =
+                        LocalDate.parse(startText, inputDateFormatter);
                 break;
 
             } catch (DateTimeParseException e) {
@@ -812,14 +796,14 @@ public class Main {
             }
         }
 
-        // Read and validate the end date
         while (true) {
 
             System.out.print("Enter end date (dd-MM-yyyy): ");
             String endText = sc.next();
 
             try {
-                endDate = LocalDate.parse(endText, inputDateFormatter);
+                endDate =
+                        LocalDate.parse(endText, inputDateFormatter);
 
                 if (endDate.isBefore(startDate)) {
                     System.out.println(
@@ -838,6 +822,7 @@ public class Main {
         }
 
         boolean found = false;
+        int number = 1;
 
         System.out.println("\n--- TRANSACTIONS BETWEEN DATES ---");
         System.out.println(
@@ -845,22 +830,15 @@ public class Main {
             " To: " + endDate.format(formatter)
         );
 
-        for (String record : transactions) {
+        for (Transaction t : transactions) {
 
-            String[] data = record.split("\\|");
             LocalDate transactionDate =
-                    LocalDate.parse(data[3], formatter);
+                    LocalDate.parse(t.date, formatter);
 
-            // Include both the start date and end date
             if (!transactionDate.isBefore(startDate) &&
                 !transactionDate.isAfter(endDate)) {
 
-                System.out.println(
-                    data[0] + " | Rs." + data[1] +
-                    " | Category: " + data[2] +
-                    " | Date: " + data[3]
-                );
-
+                t.displayTransaction(number++);
                 found = true;
             }
         }
@@ -872,5 +850,55 @@ public class Main {
         }
     }
 
-}
+    // Delete a transaction
+    static void deleteTransaction() {
 
+        if (transactions.isEmpty()) {
+            System.out.println("No transactions available to delete.");
+            return;
+        }
+
+        viewTransactions();
+
+        System.out.print("Enter transaction number to delete: ");
+        int choice = readInt();
+
+        if (choice < 1 || choice > transactions.size()) {
+            System.out.println("Invalid transaction number!");
+            return;
+        }
+
+        System.out.print("Are you sure you want to delete this transaction? (Y/N): ");
+        String confirmation = sc.next();
+
+        if (!confirmation.equalsIgnoreCase("Y")) {
+            System.out.println("Deletion cancelled.");
+            return;
+        }
+
+        ArrayList<Transaction> updatedTransactions =
+                new ArrayList<Transaction>(transactions);
+
+        updatedTransactions.remove(choice - 1);
+
+        try (FileWriter writer = new FileWriter("transactions.txt")) {
+
+            for (Transaction t : updatedTransactions) {
+                writer.write(
+                    t.toFileString() + System.lineSeparator()
+                );
+            }
+
+            transactions.clear();
+            transactions.addAll(updatedTransactions);
+
+            System.out.println("Transaction deleted successfully!");
+
+        } catch (IOException e) {
+
+            System.out.println(
+                "Error deleting transaction: " + e.getMessage()
+            );
+        }
+    }
+}
