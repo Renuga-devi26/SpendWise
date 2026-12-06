@@ -10,60 +10,22 @@ import java.time.format.DateTimeFormatter;
 
 public class Main {
 
+    static Scanner sc = new Scanner(System.in);
+
+    static ArrayList<String> transactions = new ArrayList<String>();
+    static ArrayList<String> budgets = new ArrayList<String>();
+
+    static DateTimeFormatter formatter =
+            DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
     public static void main(String[] args) {
 
-        Scanner sc = new Scanner(System.in);
+        loadTransactions();
+        loadBudgets();
 
-        ArrayList<String> transactions = new ArrayList<>();
+        int choice;
 
-        double totalIncome = 0;
-        double totalExpenses = 0;
-
-        DateTimeFormatter formatter =
-                DateTimeFormatter.ofPattern("dd-MM-yyyy");
-
-        // LOAD OLD TRANSACTIONS
-        try {
-            BufferedReader reader =
-                    new BufferedReader(new FileReader("transactions.txt"));
-
-            String line;
-
-            while ((line = reader.readLine()) != null) {
-
-                String[] details = line.split("\\|", 4);
-
-                if (details.length == 4) {
-
-                    String type = details[0].trim();
-                    double amount = Double.parseDouble(details[1]);
-
-                    transactions.add(
-                            type + " | Rs." + amount +
-                            " | Category: " + details[2] +
-                            " | Date: " + details[3]
-                    );
-
-                    if (type.equals("Income")) {
-                        totalIncome += amount;
-                    } else if (type.equals("Expense")) {
-                        totalExpenses += amount;
-                    }
-                }
-            }
-
-            reader.close();
-
-            System.out.println("Previous transactions loaded!");
-
-        } catch (IOException e) {
-            System.out.println("Starting new SpendWise account.");
-        }
-
-        boolean running = true;
-
-        while (running) {
-
+        do {
             System.out.println("\n===== SPENDWISE =====");
             System.out.println("1. Add Income");
             System.out.println("2. Add Expense");
@@ -72,361 +34,506 @@ public class Main {
             System.out.println("5. Monthly Expense Summary");
             System.out.println("6. Category-wise Expense Analysis");
             System.out.println("7. Exit");
+            System.out.println("8. Set Monthly Budget");
+            System.out.println("9. View Budget Status");
 
             System.out.print("Enter your choice: ");
-            int choice = sc.nextInt();
+            choice = sc.nextInt();
 
             switch (choice) {
 
                 case 1:
-
-                    System.out.print("Enter income amount: ");
-                    double income = sc.nextDouble();
-
-                    if (income > 0) {
-
-                        System.out.println("\n--- INCOME CATEGORY ---");
-                        System.out.println("1. Salary");
-                        System.out.println("2. Scholarship");
-                        System.out.println("3. Other");
-
-                        System.out.print("Choose category: ");
-                        int incomeChoice = sc.nextInt();
-
-                        String category;
-
-                        switch (incomeChoice) {
-                            case 1:
-                                category = "Salary";
-                                break;
-                            case 2:
-                                category = "Scholarship";
-                                break;
-                            default:
-                                category = "Other";
-                        }
-
-                        String date =
-                                LocalDate.now().format(formatter);
-
-                        String record = "Income|" + income +
-                                "|" + category + "|" + date;
-
-                        try {
-                            FileWriter writer =
-                                    new FileWriter("transactions.txt", true);
-
-                            writer.write(record);
-                            writer.write(System.lineSeparator());
-                            writer.close();
-
-                            totalIncome += income;
-
-                            transactions.add(
-                                    "Income | Rs." + income +
-                                    " | Category: " + category +
-                                    " | Date: " + date
-                            );
-
-                            System.out.println("Income added successfully!");
-                            System.out.println("Transaction saved!");
-
-                        } catch (IOException e) {
-                            System.out.println("Error saving transaction!");
-                        }
-
-                    } else {
-                        System.out.println("Invalid amount!");
-                    }
+                    addTransaction("Income");
                     break;
 
                 case 2:
-
-                    System.out.print("Enter expense amount: ");
-                    double expense = sc.nextDouble();
-
-                    if (expense > 0) {
-
-                        System.out.println("\n--- EXPENSE CATEGORY ---");
-                        System.out.println("1. Food");
-                        System.out.println("2. Travel");
-                        System.out.println("3. Shopping");
-                        System.out.println("4. Bills");
-                        System.out.println("5. Other");
-
-                        System.out.print("Choose category: ");
-                        int expenseChoice = sc.nextInt();
-
-                        String category;
-
-                        switch (expenseChoice) {
-                            case 1:
-                                category = "Food";
-                                break;
-                            case 2:
-                                category = "Travel";
-                                break;
-                            case 3:
-                                category = "Shopping";
-                                break;
-                            case 4:
-                                category = "Bills";
-                                break;
-                            default:
-                                category = "Other";
-                        }
-
-                        String date =
-                                LocalDate.now().format(formatter);
-
-                        String record = "Expense|" + expense +
-                                "|" + category + "|" + date;
-
-                        try {
-                            FileWriter writer =
-                                    new FileWriter("transactions.txt", true);
-
-                            writer.write(record);
-                            writer.write(System.lineSeparator());
-                            writer.close();
-
-                            totalExpenses += expense;
-
-                            transactions.add(
-                                    "Expense | Rs." + expense +
-                                    " | Category: " + category +
-                                    " | Date: " + date
-                            );
-
-                            System.out.println("Expense added successfully!");
-                            System.out.println("Transaction saved!");
-
-                        } catch (IOException e) {
-                            System.out.println("Error saving transaction!");
-                        }
-
-                    } else {
-                        System.out.println("Invalid amount!");
-                    }
+                    addTransaction("Expense");
                     break;
 
                 case 3:
-
-                    System.out.println("\n--- TRANSACTION HISTORY ---");
-
-                    if (transactions.isEmpty()) {
-                        System.out.println("No transactions found.");
-                    } else {
-                        for (int i = 0; i < transactions.size(); i++) {
-                            System.out.println(
-                                    (i + 1) + ". " + transactions.get(i)
-                            );
-                        }
-                    }
+                    viewTransactions();
                     break;
 
                 case 4:
-
-                    double balance = totalIncome - totalExpenses;
-
-                    System.out.println("\n--- ACCOUNT SUMMARY ---");
-                    System.out.println("Total Income: Rs." + totalIncome);
-                    System.out.println("Total Expenses: Rs." + totalExpenses);
-                    System.out.println("Remaining Balance: Rs." + balance);
+                    viewBalance();
                     break;
 
                 case 5:
-
-                    System.out.print("Enter month (1-12): ");
-                    int month = sc.nextInt();
-
-                    System.out.print("Enter year (example: 2026): ");
-                    int year = sc.nextInt();
-
-                    if (month < 1 || month > 12 || year < 1) {
-                        System.out.println("Invalid month or year!");
-                        break;
-                    }
-
-                    double monthlyIncome = 0;
-                    double monthlyExpenses = 0;
-
-                    for (int i = 0; i < transactions.size(); i++) {
-
-                        String line = transactions.get(i);
-
-                        String[] details = line.split("\\|", 4);
-
-                        String type = details[0].trim();
-
-                        double amount = Double.parseDouble(
-                                details[1].replace("Rs.", "").trim()
-                        );
-
-                        String date =
-                                details[3].replace("Date:", "").trim();
-
-                        LocalDate transactionDate =
-                                LocalDate.parse(date, formatter);
-
-                        if (transactionDate.getMonthValue() == month &&
-                            transactionDate.getYear() == year) {
-
-                            if (type.equals("Income")) {
-                                monthlyIncome += amount;
-                            } else if (type.equals("Expense")) {
-                                monthlyExpenses += amount;
-                            }
-                        }
-                    }
-
-                    System.out.println("\n--- MONTHLY SUMMARY ---");
-                    System.out.println("Month: " + month + "/" + year);
-                    System.out.println("Monthly Income: Rs." + monthlyIncome);
-                    System.out.println("Monthly Expenses: Rs." + monthlyExpenses);
-                    System.out.println("Remaining Balance: Rs." +
-                            (monthlyIncome - monthlyExpenses));
-
+                    monthlyExpenseSummary();
                     break;
 
                 case 6:
-
-                    System.out.print("Enter month (1-12): ");
-                    int analysisMonth = sc.nextInt();
-
-                    System.out.print("Enter year: ");
-                    int analysisYear = sc.nextInt();
-
-                    if (analysisMonth < 1 || analysisMonth > 12 ||
-                        analysisYear < 1) {
-                        System.out.println("Invalid month or year!");
-                        break;
-                    }
-
-                    double food = 0;
-                    double travel = 0;
-                    double shopping = 0;
-                    double bills = 0;
-                    double other = 0;
-
-                    double categoryTotal = 0;
-
-                    for (int i = 0; i < transactions.size(); i++) {
-
-                        String line = transactions.get(i);
-
-                        String[] details = line.split("\\|", 4);
-
-                        String type = details[0].trim();
-
-                        if (type.equals("Expense")) {
-
-                            double amount = Double.parseDouble(
-                                    details[1].replace("Rs.", "").trim()
-                            );
-
-                            String category =
-                                    details[2].replace("Category:", "").trim();
-
-                            String date =
-                                    details[3].replace("Date:", "").trim();
-
-                            LocalDate transactionDate =
-                                    LocalDate.parse(date, formatter);
-
-                            if (transactionDate.getMonthValue() == analysisMonth &&
-                                transactionDate.getYear() == analysisYear) {
-
-                                categoryTotal += amount;
-
-                                switch (category) {
-                                    case "Food":
-                                        food += amount;
-                                        break;
-
-                                    case "Travel":
-                                        travel += amount;
-                                        break;
-
-                                    case "Shopping":
-                                        shopping += amount;
-                                        break;
-
-                                    case "Bills":
-                                        bills += amount;
-                                        break;
-
-                                    default:
-                                        other += amount;
-                                }
-                            }
-                        }
-                    }
-
-                    System.out.println("\n--- CATEGORY-WISE EXPENSE ANALYSIS ---");
-                    System.out.println("Month: " +
-                            analysisMonth + "/" + analysisYear);
-
-                    System.out.println("Food: Rs." + food);
-                    System.out.println("Travel: Rs." + travel);
-                    System.out.println("Shopping: Rs." + shopping);
-                    System.out.println("Bills: Rs." + bills);
-                    System.out.println("Other: Rs." + other);
-
-                    System.out.println("------------------------------");
-                    System.out.println("Total Expenses: Rs." + categoryTotal);
-
-                    if (categoryTotal > 0) {
-
-                        double highest = food;
-                        String highestCategory = "Food";
-
-                        if (travel > highest) {
-                            highest = travel;
-                            highestCategory = "Travel";
-                        }
-
-                        if (shopping > highest) {
-                            highest = shopping;
-                            highestCategory = "Shopping";
-                        }
-
-                        if (bills > highest) {
-                            highest = bills;
-                            highestCategory = "Bills";
-                        }
-
-                        if (other > highest) {
-                            highest = other;
-                            highestCategory = "Other";
-                        }
-
-                        System.out.println("Highest Spending Category: " +
-                                highestCategory);
-
-                        double percentage =
-                                (highest / categoryTotal) * 100;
-
-                        System.out.println("Percentage of Total Expenses: " +
-                                String.format("%.2f", percentage) + "%");
-
-                    } else {
-                        System.out.println("No expenses found for this month.");
-                    }
-
+                    categoryWiseAnalysis();
                     break;
 
                 case 7:
-
                     System.out.println("Thank you for using SpendWise!");
-                    running = false;
+                    break;
+
+                case 8:
+                    setMonthlyBudget();
+                    break;
+
+                case 9:
+                    viewBudgetStatus();
                     break;
 
                 default:
                     System.out.println("Invalid choice!");
             }
-        }
+
+        } while (choice != 7);
 
         sc.close();
+    }
+
+    // Load saved transactions
+    static void loadTransactions() {
+
+        try {
+            BufferedReader br =
+                    new BufferedReader(new FileReader("transactions.txt"));
+
+            String line;
+
+            while ((line = br.readLine()) != null) {
+                if (!line.trim().isEmpty()) {
+                    transactions.add(line);
+                }
+            }
+
+            br.close();
+            System.out.println("Previous transactions loaded!");
+
+        } catch (IOException e) {
+            System.out.println("No previous transactions found.");
+        }
+    }
+
+    // Load saved budgets
+    static void loadBudgets() {
+
+        try {
+            BufferedReader br =
+                    new BufferedReader(new FileReader("budget.txt"));
+
+            String line;
+
+            while ((line = br.readLine()) != null) {
+                if (!line.trim().isEmpty()) {
+                    budgets.add(line);
+                }
+            }
+
+            br.close();
+            System.out.println("Previous budgets loaded!");
+
+        } catch (IOException e) {
+            System.out.println("No previous budgets found.");
+        }
+    }
+
+    // Add income or expense
+    static void addTransaction(String type) {
+
+        System.out.print("Enter " + type.toLowerCase() + " amount: ");
+        double amount = sc.nextDouble();
+
+        if (amount <= 0) {
+            System.out.println("Amount must be greater than zero.");
+            return;
+        }
+
+        String category = "";
+
+        if (type.equals("Income")) {
+
+            System.out.println("\n--- INCOME CATEGORY ---");
+            System.out.println("1. Salary");
+            System.out.println("2. Business");
+            System.out.println("3. Other");
+            System.out.print("Choose category: ");
+
+            int c = sc.nextInt();
+
+            switch (c) {
+                case 1:
+                    category = "Salary";
+                    break;
+                case 2:
+                    category = "Business";
+                    break;
+                case 3:
+                    category = "Other";
+                    break;
+                default:
+                    System.out.println("Invalid category!");
+                    return;
+            }
+
+        } else {
+
+            System.out.println("\n--- EXPENSE CATEGORY ---");
+            System.out.println("1. Food");
+            System.out.println("2. Travel");
+            System.out.println("3. Shopping");
+            System.out.println("4. Bills");
+            System.out.println("5. Other");
+            System.out.print("Choose category: ");
+
+            int c = sc.nextInt();
+
+            switch (c) {
+                case 1:
+                    category = "Food";
+                    break;
+                case 2:
+                    category = "Travel";
+                    break;
+                case 3:
+                    category = "Shopping";
+                    break;
+                case 4:
+                    category = "Bills";
+                    break;
+                case 5:
+                    category = "Other";
+                    break;
+                default:
+                    System.out.println("Invalid category!");
+                    return;
+            }
+        }
+
+        LocalDate today = LocalDate.now();
+        String date = today.format(formatter);
+
+        String record = type + "|" + amount + "|" + category + "|" + date;
+
+        transactions.add(record);
+
+        try {
+            FileWriter fw = new FileWriter("transactions.txt", true);
+            fw.write(record + "\n");
+            fw.close();
+
+            System.out.println(type + " added successfully!");
+            System.out.println("Transaction saved!");
+
+        } catch (IOException e) {
+            System.out.println("Error saving transaction.");
+        }
+    }
+
+    // View transaction history
+    static void viewTransactions() {
+
+        System.out.println("\n--- TRANSACTION HISTORY ---");
+
+        if (transactions.size() == 0) {
+            System.out.println("No transactions found.");
+            return;
+        }
+
+        for (int i = 0; i < transactions.size(); i++) {
+
+            String[] data = transactions.get(i).split("\\|");
+
+            System.out.println(
+                (i + 1) + ". " + data[0] +
+                " | Rs." + data[1] +
+                " | Category: " + data[2] +
+                " | Date: " + data[3]
+            );
+        }
+    }
+
+    // View total income, expenses and balance
+    static void viewBalance() {
+
+        double income = 0;
+        double expense = 0;
+
+        for (String record : transactions) {
+
+            String[] data = record.split("\\|");
+            double amount = Double.parseDouble(data[1]);
+
+            if (data[0].equals("Income")) {
+                income += amount;
+            } else if (data[0].equals("Expense")) {
+                expense += amount;
+            }
+        }
+
+        System.out.println("\n--- BALANCE SUMMARY ---");
+        System.out.println("Total Income: Rs." + income);
+        System.out.println("Total Expenses: Rs." + expense);
+        System.out.println("Remaining Balance: Rs." + (income - expense));
+    }
+
+    // Monthly income and expense summary
+    static void monthlyExpenseSummary() {
+
+        System.out.print("Enter month (1-12): ");
+        int month = sc.nextInt();
+
+        System.out.print("Enter year: ");
+        int year = sc.nextInt();
+
+        if (month < 1 || month > 12) {
+            System.out.println("Invalid month!");
+            return;
+        }
+
+        double income = 0;
+        double expense = 0;
+
+        for (String record : transactions) {
+
+            String[] data = record.split("\\|");
+            LocalDate date = LocalDate.parse(data[3], formatter);
+
+            if (date.getMonthValue() == month &&
+                date.getYear() == year) {
+
+                double amount = Double.parseDouble(data[1]);
+
+                if (data[0].equals("Income")) {
+                    income += amount;
+                } else if (data[0].equals("Expense")) {
+                    expense += amount;
+                }
+            }
+        }
+
+        System.out.println("\n--- MONTHLY EXPENSE SUMMARY ---");
+        System.out.println("Month: " + month + "/" + year);
+        System.out.println("Total Income: Rs." + income);
+        System.out.println("Total Expenses: Rs." + expense);
+        System.out.println("Balance: Rs." + (income - expense));
+    }
+
+    // Category-wise expense analysis
+    static void categoryWiseAnalysis() {
+
+        System.out.print("Enter month (1-12): ");
+        int month = sc.nextInt();
+
+        System.out.print("Enter year: ");
+        int year = sc.nextInt();
+
+        if (month < 1 || month > 12) {
+            System.out.println("Invalid month!");
+            return;
+        }
+
+        String[] categories = {
+            "Food", "Travel", "Shopping", "Bills", "Other"
+        };
+
+        double[] totals = new double[5];
+        double totalExpenses = 0;
+
+        for (String record : transactions) {
+
+            String[] data = record.split("\\|");
+
+            if (data[0].equals("Expense")) {
+
+                LocalDate date = LocalDate.parse(data[3], formatter);
+
+                if (date.getMonthValue() == month &&
+                    date.getYear() == year) {
+
+                    double amount = Double.parseDouble(data[1]);
+                    String category = data[2];
+
+                    for (int i = 0; i < categories.length; i++) {
+                        if (category.equals(categories[i])) {
+                            totals[i] += amount;
+                            break;
+                        }
+                    }
+
+                    totalExpenses += amount;
+                }
+            }
+        }
+
+        System.out.println("\n--- CATEGORY-WISE EXPENSE ANALYSIS ---");
+        System.out.println("Month: " + month + "/" + year);
+
+        int highestIndex = 0;
+
+        for (int i = 0; i < categories.length; i++) {
+
+            System.out.println(categories[i] + ": Rs." + totals[i]);
+
+            if (totals[i] > totals[highestIndex]) {
+                highestIndex = i;
+            }
+        }
+
+        System.out.println("------------------------------");
+        System.out.println("Total Expenses: Rs." + totalExpenses);
+
+        if (totalExpenses > 0) {
+
+            double percentage =
+                    (totals[highestIndex] / totalExpenses) * 100;
+
+            System.out.println(
+                "Highest Spending Category: " + categories[highestIndex]
+            );
+
+            System.out.printf(
+                "Percentage of Total Expenses: %.2f%%%n",
+                percentage
+            );
+
+        } else {
+            System.out.println("No expenses found for this month.");
+        }
+    }
+
+    // Set a monthly budget
+    static void setMonthlyBudget() {
+
+        System.out.print("Enter month (1-12): ");
+        int month = sc.nextInt();
+
+        System.out.print("Enter year: ");
+        int year = sc.nextInt();
+
+        if (month < 1 || month > 12) {
+            System.out.println("Invalid month!");
+            return;
+        }
+
+        System.out.print("Enter monthly budget amount: ");
+        double amount = sc.nextDouble();
+
+        if (amount <= 0) {
+            System.out.println("Budget must be greater than zero.");
+            return;
+        }
+
+        String newBudget = month + "|" + year + "|" + amount;
+        boolean updated = false;
+
+        // Update the budget if that month already exists
+        for (int i = 0; i < budgets.size(); i++) {
+
+            String[] data = budgets.get(i).split("\\|");
+
+            int savedMonth = Integer.parseInt(data[0]);
+            int savedYear = Integer.parseInt(data[1]);
+
+            if (savedMonth == month && savedYear == year) {
+                budgets.set(i, newBudget);
+                updated = true;
+                break;
+            }
+        }
+
+        // Otherwise, add a new monthly budget
+        if (!updated) {
+            budgets.add(newBudget);
+        }
+
+        saveBudgets();
+
+        System.out.println("Monthly budget saved successfully!");
+    }
+
+    // Save budgets permanently in budget.txt
+    static void saveBudgets() {
+
+        try {
+            FileWriter fw = new FileWriter("budget.txt");
+
+            for (String budget : budgets) {
+                fw.write(budget + "\n");
+            }
+
+            fw.close();
+
+        } catch (IOException e) {
+            System.out.println("Error saving budget.");
+        }
+    }
+
+    // View monthly budget status
+    static void viewBudgetStatus() {
+
+        System.out.print("Enter month (1-12): ");
+        int month = sc.nextInt();
+
+        System.out.print("Enter year: ");
+        int year = sc.nextInt();
+
+        if (month < 1 || month > 12) {
+            System.out.println("Invalid month!");
+            return;
+        }
+
+        double budgetAmount = -1;
+
+        // Find the budget for the selected month
+        for (String record : budgets) {
+
+            String[] data = record.split("\\|");
+
+            int savedMonth = Integer.parseInt(data[0]);
+            int savedYear = Integer.parseInt(data[1]);
+
+            if (savedMonth == month && savedYear == year) {
+                budgetAmount = Double.parseDouble(data[2]);
+                break;
+            }
+        }
+
+        if (budgetAmount == -1) {
+            System.out.println("No budget set for this month.");
+            return;
+        }
+
+        // Calculate expenses for the selected month
+        double totalExpenses = 0;
+
+        for (String record : transactions) {
+
+            String[] data = record.split("\\|");
+
+            if (data[0].equals("Expense")) {
+
+                LocalDate date = LocalDate.parse(data[3], formatter);
+
+                if (date.getMonthValue() == month &&
+                    date.getYear() == year) {
+
+                    totalExpenses += Double.parseDouble(data[1]);
+                }
+            }
+        }
+
+        double remainingBudget = budgetAmount - totalExpenses;
+
+        System.out.println("\n--- MONTHLY BUDGET STATUS ---");
+        System.out.println("Month: " + month + "/" + year);
+        System.out.println("Monthly Budget: Rs." + budgetAmount);
+        System.out.println("Total Expenses: Rs." + totalExpenses);
+        System.out.println("Remaining Budget: Rs." + remainingBudget);
+
+        if (remainingBudget < 0) {
+            System.out.println("WARNING! You have exceeded your budget.");
+
+        } else if (remainingBudget == 0) {
+            System.out.println("WARNING! You have reached your budget limit.");
+
+        } else {
+            System.out.println("You are within your monthly budget.");
+        }
     }
 }

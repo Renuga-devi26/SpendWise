@@ -1,2 +1,9 @@
-transactions.txt
+
+# Java compiled files
 *.class
+
+# Personal transaction data
+transactions.txt
+
+# Personal monthly budget data
+budget.txt
