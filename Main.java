@@ -69,7 +69,8 @@ public class Main {
             System.out.println("2. Add Expense");
             System.out.println("3. View Transactions");
             System.out.println("4. View Balance");
-            System.out.println("5. Exit");
+            System.out.println("5. Monthly Expense Summary");
+            System.out.println("6. Exit");
 
             System.out.print("Enter your choice: ");
             int choice = sc.nextInt();
@@ -234,6 +235,58 @@ public class Main {
                     break;
 
                 case 5:
+
+                    System.out.print("Enter month (1-12): ");
+                    int month = sc.nextInt();
+
+                    System.out.print("Enter year (example: 2026): ");
+                    int year = sc.nextInt();
+
+                    if (month < 1 || month > 12 || year < 1) {
+                        System.out.println("Invalid month or year!");
+                        break;
+                    }
+
+                    double monthlyIncome = 0;
+                    double monthlyExpenses = 0;
+
+                    for (int i = 0; i < transactions.size(); i++) {
+
+                        String line = transactions.get(i);
+
+                        String[] details = line.split("\\|", 4);
+
+                        String type = details[0].trim();
+                        double amount = Double.parseDouble(
+                                details[1].replace("Rs.", "").trim()
+                        );
+
+                        String date = details[3].replace("Date:", "").trim();
+
+                        LocalDate transactionDate =
+                                LocalDate.parse(date, formatter);
+
+                        if (transactionDate.getMonthValue() == month &&
+                            transactionDate.getYear() == year) {
+
+                            if (type.equals("Income")) {
+                                monthlyIncome += amount;
+                            } else if (type.equals("Expense")) {
+                                monthlyExpenses += amount;
+                            }
+                        }
+                    }
+
+                    System.out.println("\n--- MONTHLY SUMMARY ---");
+                    System.out.println("Month: " + month + "/" + year);
+                    System.out.println("Monthly Income: Rs." + monthlyIncome);
+                    System.out.println("Monthly Expenses: Rs." + monthlyExpenses);
+                    System.out.println("Remaining Balance: Rs." +
+                            (monthlyIncome - monthlyExpenses));
+
+                    break;
+
+                case 6:
 
                     System.out.println("Thank you for using SpendWise!");
                     running = false;
