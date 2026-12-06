@@ -41,7 +41,7 @@ public class Main {
             System.out.println("12. Filter Transactions by Month");
 
             System.out.print("Enter your choice: ");
-            choice = sc.nextInt();
+            choice = readInt();
 
             switch (choice) {
 
@@ -94,12 +94,70 @@ public class Main {
                     break;
 
                 default:
-                    System.out.println("Invalid choice!");
+                    System.out.println("Invalid choice! Please choose 1-12.");
             }
 
         } while (choice != 7);
 
         sc.close();
+    }
+
+    // Version 8.0 - Safe integer input
+    static int readInt() {
+
+        while (true) {
+
+            if (sc.hasNextInt()) {
+                return sc.nextInt();
+            } else {
+                System.out.println(
+                    "Invalid input! Please enter a whole number."
+                );
+                sc.next();
+                System.out.print("Try again: ");
+            }
+        }
+    }
+
+    // Version 8.0 - Safe decimal input
+    static double readDouble() {
+
+        while (true) {
+
+            if (sc.hasNextDouble()) {
+
+                double amount = sc.nextDouble();
+
+                if (Double.isFinite(amount) && amount > 0) {
+                    return amount;
+                } else {
+                    System.out.println(
+                        "Amount must be a valid number greater than zero."
+                    );
+                }
+
+            } else {
+
+                System.out.println(
+                    "Invalid input! Please enter a valid amount."
+                );
+
+                sc.next();
+            }
+
+            System.out.print("Try again: ");
+        }
+    }
+
+    // Version 8.0 - Validate month and year
+    static boolean isValidMonthYear(int month, int year) {
+
+        if (month < 1 || month > 12 || year < 1) {
+            System.out.println("Invalid month or year!");
+            return false;
+        }
+
+        return true;
     }
 
     // Load saved transactions
@@ -112,15 +170,18 @@ public class Main {
             String line;
 
             while ((line = br.readLine()) != null) {
+
                 if (!line.trim().isEmpty()) {
                     transactions.add(line);
                 }
             }
 
             br.close();
+
             System.out.println("Previous transactions loaded!");
 
         } catch (IOException e) {
+
             System.out.println("No previous transactions found.");
         }
     }
@@ -135,15 +196,18 @@ public class Main {
             String line;
 
             while ((line = br.readLine()) != null) {
+
                 if (!line.trim().isEmpty()) {
                     budgets.add(line);
                 }
             }
 
             br.close();
+
             System.out.println("Previous budgets loaded!");
 
         } catch (IOException e) {
+
             System.out.println("No previous budgets found.");
         }
     }
@@ -152,12 +216,7 @@ public class Main {
     static void addTransaction(String type) {
 
         System.out.print("Enter " + type.toLowerCase() + " amount: ");
-        double amount = sc.nextDouble();
-
-        if (amount <= 0) {
-            System.out.println("Amount must be greater than zero.");
-            return;
-        }
+        double amount = readDouble();
 
         String category = "";
 
@@ -169,20 +228,26 @@ public class Main {
             System.out.println("3. Other");
             System.out.print("Choose category: ");
 
-            int c = sc.nextInt();
+            int c = readInt();
 
             switch (c) {
+
                 case 1:
                     category = "Salary";
                     break;
+
                 case 2:
                     category = "Business";
                     break;
+
                 case 3:
                     category = "Other";
                     break;
+
                 default:
-                    System.out.println("Invalid category!");
+                    System.out.println(
+                        "Invalid category! Transaction cancelled."
+                    );
                     return;
             }
 
@@ -196,26 +261,34 @@ public class Main {
             System.out.println("5. Other");
             System.out.print("Choose category: ");
 
-            int c = sc.nextInt();
+            int c = readInt();
 
             switch (c) {
+
                 case 1:
                     category = "Food";
                     break;
+
                 case 2:
                     category = "Travel";
                     break;
+
                 case 3:
                     category = "Shopping";
                     break;
+
                 case 4:
                     category = "Bills";
                     break;
+
                 case 5:
                     category = "Other";
                     break;
+
                 default:
-                    System.out.println("Invalid category!");
+                    System.out.println(
+                        "Invalid category! Transaction cancelled."
+                    );
                     return;
             }
         }
@@ -223,19 +296,23 @@ public class Main {
         LocalDate today = LocalDate.now();
         String date = today.format(formatter);
 
-        String record = type + "|" + amount + "|" + category + "|" + date;
-
-        transactions.add(record);
+        String record =
+                type + "|" + amount + "|" + category + "|" + date;
 
         try {
-            FileWriter fw = new FileWriter("transactions.txt", true);
+            FileWriter fw =
+                    new FileWriter("transactions.txt", true);
+
             fw.write(record + "\n");
             fw.close();
+
+            transactions.add(record);
 
             System.out.println(type + " added successfully!");
             System.out.println("Transaction saved!");
 
         } catch (IOException e) {
+
             System.out.println("Error saving transaction.");
         }
     }
@@ -246,6 +323,7 @@ public class Main {
         System.out.println("\n--- TRANSACTION HISTORY ---");
 
         if (transactions.size() == 0) {
+
             System.out.println("No transactions found.");
             return;
         }
@@ -276,6 +354,7 @@ public class Main {
 
             if (data[0].equals("Income")) {
                 income += amount;
+
             } else if (data[0].equals("Expense")) {
                 expense += amount;
             }
@@ -291,13 +370,12 @@ public class Main {
     static void monthlyExpenseSummary() {
 
         System.out.print("Enter month (1-12): ");
-        int month = sc.nextInt();
+        int month = readInt();
 
         System.out.print("Enter year: ");
-        int year = sc.nextInt();
+        int year = readInt();
 
-        if (month < 1 || month > 12) {
-            System.out.println("Invalid month!");
+        if (!isValidMonthYear(month, year)) {
             return;
         }
 
@@ -307,6 +385,7 @@ public class Main {
         for (String record : transactions) {
 
             String[] data = record.split("\\|");
+
             LocalDate date = LocalDate.parse(data[3], formatter);
 
             if (date.getMonthValue() == month &&
@@ -316,6 +395,7 @@ public class Main {
 
                 if (data[0].equals("Income")) {
                     income += amount;
+
                 } else if (data[0].equals("Expense")) {
                     expense += amount;
                 }
@@ -333,13 +413,12 @@ public class Main {
     static void categoryWiseAnalysis() {
 
         System.out.print("Enter month (1-12): ");
-        int month = sc.nextInt();
+        int month = readInt();
 
         System.out.print("Enter year: ");
-        int year = sc.nextInt();
+        int year = readInt();
 
-        if (month < 1 || month > 12) {
-            System.out.println("Invalid month!");
+        if (!isValidMonthYear(month, year)) {
             return;
         }
 
@@ -356,15 +435,19 @@ public class Main {
 
             if (data[0].equals("Expense")) {
 
-                LocalDate date = LocalDate.parse(data[3], formatter);
+                LocalDate date =
+                        LocalDate.parse(data[3], formatter);
 
                 if (date.getMonthValue() == month &&
                     date.getYear() == year) {
 
-                    double amount = Double.parseDouble(data[1]);
+                    double amount =
+                            Double.parseDouble(data[1]);
+
                     String category = data[2];
 
                     for (int i = 0; i < categories.length; i++) {
+
                         if (category.equals(categories[i])) {
                             totals[i] += amount;
                             break;
@@ -383,7 +466,9 @@ public class Main {
 
         for (int i = 0; i < categories.length; i++) {
 
-            System.out.println(categories[i] + ": Rs." + totals[i]);
+            System.out.println(
+                categories[i] + ": Rs." + totals[i]
+            );
 
             if (totals[i] > totals[highestIndex]) {
                 highestIndex = i;
@@ -399,7 +484,8 @@ public class Main {
                     (totals[highestIndex] / totalExpenses) * 100;
 
             System.out.println(
-                "Highest Spending Category: " + categories[highestIndex]
+                "Highest Spending Category: " +
+                categories[highestIndex]
             );
 
             System.out.printf(
@@ -408,6 +494,7 @@ public class Main {
             );
 
         } else {
+
             System.out.println("No expenses found for this month.");
         }
     }
@@ -416,25 +503,21 @@ public class Main {
     static void setMonthlyBudget() {
 
         System.out.print("Enter month (1-12): ");
-        int month = sc.nextInt();
+        int month = readInt();
 
         System.out.print("Enter year: ");
-        int year = sc.nextInt();
+        int year = readInt();
 
-        if (month < 1 || month > 12) {
-            System.out.println("Invalid month!");
+        if (!isValidMonthYear(month, year)) {
             return;
         }
 
         System.out.print("Enter monthly budget amount: ");
-        double amount = sc.nextDouble();
+        double amount = readDouble();
 
-        if (amount <= 0) {
-            System.out.println("Budget must be greater than zero.");
-            return;
-        }
+        String newBudget =
+                month + "|" + year + "|" + amount;
 
-        String newBudget = month + "|" + year + "|" + amount;
         boolean updated = false;
 
         for (int i = 0; i < budgets.size(); i++) {
@@ -445,6 +528,7 @@ public class Main {
             int savedYear = Integer.parseInt(data[1]);
 
             if (savedMonth == month && savedYear == year) {
+
                 budgets.set(i, newBudget);
                 updated = true;
                 break;
@@ -473,6 +557,7 @@ public class Main {
             fw.close();
 
         } catch (IOException e) {
+
             System.out.println("Error saving budget.");
         }
     }
@@ -481,13 +566,12 @@ public class Main {
     static void viewBudgetStatus() {
 
         System.out.print("Enter month (1-12): ");
-        int month = sc.nextInt();
+        int month = readInt();
 
         System.out.print("Enter year: ");
-        int year = sc.nextInt();
+        int year = readInt();
 
-        if (month < 1 || month > 12) {
-            System.out.println("Invalid month!");
+        if (!isValidMonthYear(month, year)) {
             return;
         }
 
@@ -501,12 +585,14 @@ public class Main {
             int savedYear = Integer.parseInt(data[1]);
 
             if (savedMonth == month && savedYear == year) {
+
                 budgetAmount = Double.parseDouble(data[2]);
                 break;
             }
         }
 
         if (budgetAmount == -1) {
+
             System.out.println("No budget set for this month.");
             return;
         }
@@ -519,7 +605,8 @@ public class Main {
 
             if (data[0].equals("Expense")) {
 
-                LocalDate date = LocalDate.parse(data[3], formatter);
+                LocalDate date =
+                        LocalDate.parse(data[3], formatter);
 
                 if (date.getMonthValue() == month &&
                     date.getYear() == year) {
@@ -529,7 +616,8 @@ public class Main {
             }
         }
 
-        double remainingBudget = budgetAmount - totalExpenses;
+        double remainingBudget =
+                budgetAmount - totalExpenses;
 
         System.out.println("\n--- MONTHLY BUDGET STATUS ---");
         System.out.println("Month: " + month + "/" + year);
@@ -538,13 +626,22 @@ public class Main {
         System.out.println("Remaining Budget: Rs." + remainingBudget);
 
         if (remainingBudget < 0) {
-            System.out.println("WARNING! You have exceeded your budget.");
+
+            System.out.println(
+                "WARNING! You have exceeded your budget."
+            );
 
         } else if (remainingBudget == 0) {
-            System.out.println("WARNING! You have reached your budget limit.");
+
+            System.out.println(
+                "WARNING! You have reached your budget limit."
+            );
 
         } else {
-            System.out.println("You are within your monthly budget.");
+
+            System.out.println(
+                "You are within your monthly budget."
+            );
         }
     }
 
@@ -575,7 +672,10 @@ public class Main {
         }
 
         if (!found) {
-            System.out.println("No transactions found for this category.");
+
+            System.out.println(
+                "No transactions found for this category."
+            );
         }
     }
 
@@ -586,22 +686,27 @@ public class Main {
         System.out.println("2. Expense");
         System.out.print("Choose transaction type: ");
 
-        int choice = sc.nextInt();
+        int choice = readInt();
 
         String type;
 
         if (choice == 1) {
             type = "Income";
+
         } else if (choice == 2) {
             type = "Expense";
+
         } else {
+
             System.out.println("Invalid choice!");
             return;
         }
 
         boolean found = false;
 
-        System.out.println("\n--- " + type.toUpperCase() + " TRANSACTIONS ---");
+        System.out.println(
+            "\n--- " + type.toUpperCase() + " TRANSACTIONS ---"
+        );
 
         for (String record : transactions) {
 
@@ -620,7 +725,11 @@ public class Main {
         }
 
         if (!found) {
-            System.out.println("No " + type.toLowerCase() + " transactions found.");
+
+            System.out.println(
+                "No " + type.toLowerCase() +
+                " transactions found."
+            );
         }
     }
 
@@ -628,13 +737,12 @@ public class Main {
     static void filterByMonth() {
 
         System.out.print("Enter month (1-12): ");
-        int month = sc.nextInt();
+        int month = readInt();
 
         System.out.print("Enter year: ");
-        int year = sc.nextInt();
+        int year = readInt();
 
-        if (month < 1 || month > 12) {
-            System.out.println("Invalid month!");
+        if (!isValidMonthYear(month, year)) {
             return;
         }
 
@@ -647,7 +755,8 @@ public class Main {
 
             String[] data = record.split("\\|");
 
-            LocalDate date = LocalDate.parse(data[3], formatter);
+            LocalDate date =
+                    LocalDate.parse(data[3], formatter);
 
             if (date.getMonthValue() == month &&
                 date.getYear() == year) {
@@ -663,8 +772,10 @@ public class Main {
         }
 
         if (!found) {
-            System.out.println("No transactions found for this month.");
+
+            System.out.println(
+                "No transactions found for this month."
+            );
         }
     }
 }
-

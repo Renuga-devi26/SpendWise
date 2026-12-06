@@ -48,6 +48,15 @@ The application allows users to record financial transactions, monitor spending 
 - Filter transactions by type (Income or Expense).
 - Filter transactions by month and year.
 
+### 9. Input Validation and Error Handling
+- Reject zero and negative income amounts.
+- Reject zero and negative expense amounts.
+- Handle invalid text entered instead of numeric values.
+- Validate menu choices.
+- Validate month and year inputs.
+- Prevent invalid monthly budget amounts.
+- Display clear error messages for invalid inputs.
+
 ## Technologies Used
 
 - Java
@@ -171,10 +180,10 @@ The application loads previously saved records when it starts.
 | Version 5.0 | Category-wise expense analysis |
 | Version 6.0 | Monthly budget management |
 | Version 7.0 | Search and filter transactions |
+| Version 8.0 | Input validation and error handling |
 
 ## Future Enhancements
 
-- Input validation and error handling.
 - Date-wise expense reports.
 - Graphical representation of expenses.
 - Improved user interface.
@@ -194,4 +203,4 @@ GitHub: https://github.com/Renuga-devi26
 
 **Project:** SpendWise – Personal Expense Tracker
 
-**Current Version:** 7.0
+**Current Version:** 8.0
