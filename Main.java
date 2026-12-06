@@ -35,7 +35,7 @@ public class Main {
 
                 if (details.length == 4) {
 
-                    String type = details[0];
+                    String type = details[0].trim();
                     double amount = Double.parseDouble(details[1]);
 
                     transactions.add(
@@ -70,7 +70,8 @@ public class Main {
             System.out.println("3. View Transactions");
             System.out.println("4. View Balance");
             System.out.println("5. Monthly Expense Summary");
-            System.out.println("6. Exit");
+            System.out.println("6. Category-wise Expense Analysis");
+            System.out.println("7. Exit");
 
             System.out.print("Enter your choice: ");
             int choice = sc.nextInt();
@@ -257,11 +258,13 @@ public class Main {
                         String[] details = line.split("\\|", 4);
 
                         String type = details[0].trim();
+
                         double amount = Double.parseDouble(
                                 details[1].replace("Rs.", "").trim()
                         );
 
-                        String date = details[3].replace("Date:", "").trim();
+                        String date =
+                                details[3].replace("Date:", "").trim();
 
                         LocalDate transactionDate =
                                 LocalDate.parse(date, formatter);
@@ -287,6 +290,133 @@ public class Main {
                     break;
 
                 case 6:
+
+                    System.out.print("Enter month (1-12): ");
+                    int analysisMonth = sc.nextInt();
+
+                    System.out.print("Enter year: ");
+                    int analysisYear = sc.nextInt();
+
+                    if (analysisMonth < 1 || analysisMonth > 12 ||
+                        analysisYear < 1) {
+                        System.out.println("Invalid month or year!");
+                        break;
+                    }
+
+                    double food = 0;
+                    double travel = 0;
+                    double shopping = 0;
+                    double bills = 0;
+                    double other = 0;
+
+                    double categoryTotal = 0;
+
+                    for (int i = 0; i < transactions.size(); i++) {
+
+                        String line = transactions.get(i);
+
+                        String[] details = line.split("\\|", 4);
+
+                        String type = details[0].trim();
+
+                        if (type.equals("Expense")) {
+
+                            double amount = Double.parseDouble(
+                                    details[1].replace("Rs.", "").trim()
+                            );
+
+                            String category =
+                                    details[2].replace("Category:", "").trim();
+
+                            String date =
+                                    details[3].replace("Date:", "").trim();
+
+                            LocalDate transactionDate =
+                                    LocalDate.parse(date, formatter);
+
+                            if (transactionDate.getMonthValue() == analysisMonth &&
+                                transactionDate.getYear() == analysisYear) {
+
+                                categoryTotal += amount;
+
+                                switch (category) {
+                                    case "Food":
+                                        food += amount;
+                                        break;
+
+                                    case "Travel":
+                                        travel += amount;
+                                        break;
+
+                                    case "Shopping":
+                                        shopping += amount;
+                                        break;
+
+                                    case "Bills":
+                                        bills += amount;
+                                        break;
+
+                                    default:
+                                        other += amount;
+                                }
+                            }
+                        }
+                    }
+
+                    System.out.println("\n--- CATEGORY-WISE EXPENSE ANALYSIS ---");
+                    System.out.println("Month: " +
+                            analysisMonth + "/" + analysisYear);
+
+                    System.out.println("Food: Rs." + food);
+                    System.out.println("Travel: Rs." + travel);
+                    System.out.println("Shopping: Rs." + shopping);
+                    System.out.println("Bills: Rs." + bills);
+                    System.out.println("Other: Rs." + other);
+
+                    System.out.println("------------------------------");
+                    System.out.println("Total Expenses: Rs." + categoryTotal);
+
+                    if (categoryTotal > 0) {
+
+                        double highest = food;
+                        String highestCategory = "Food";
+
+                        if (travel > highest) {
+                            highest = travel;
+                            highestCategory = "Travel";
+                        }
+
+                        if (shopping > highest) {
+                            highest = shopping;
+                            highestCategory = "Shopping";
+                        }
+
+                        if (bills > highest) {
+                            highest = bills;
+                            highestCategory = "Bills";
+                        }
+
+                        if (other > highest) {
+                            highest = other;
+                            highestCategory = "Other";
+                        }
+
+                        System.out.println("Highest Spending Category: " +
+                                highestCategory);
+
+                        double percentage =
+                                (highest / categoryTotal) * 100;
+
+                        System.out.println("Percentage of Total Expenses: " +
+                                String.format("%.2f", percentage) + "%");
+
+                    } else {
+                        System.out.println("No expenses found for this month.");
+                    }
+
+                    break;
+
+                case 7:
 
                     System.out.println("Thank you for using SpendWise!");
                     running = false;
