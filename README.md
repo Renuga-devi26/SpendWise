@@ -1,9 +1,8 @@
-
 # SpendWise – Personal Expense Tracker
 
 SpendWise is a Java-based console application designed to help users manage their personal income, expenses, and monthly budgets.
 
-The application allows users to record financial transactions, monitor spending patterns, analyze expenses, and track monthly budget limits.
+The application allows users to record financial transactions, monitor spending patterns, analyze expenses, search transactions, and track monthly budget limits.
 
 ## Features
 
@@ -43,6 +42,11 @@ The application allows users to record financial transactions, monitor spending 
 - View the total expenses for a selected month.
 - Calculate the remaining budget.
 - Display a warning when expenses exceed the budget.
+
+### 8. Transaction Search and Filtering
+- Search transactions by category.
+- Filter transactions by type (Income or Expense).
+- Filter transactions by month and year.
 
 ## Technologies Used
 
@@ -124,6 +128,9 @@ java Main
 7. Exit
 8. Set Monthly Budget
 9. View Budget Status
+10. Search Transactions by Category
+11. Filter Transactions by Type
+12. Filter Transactions by Month
 ```
 
 ## Data Storage
@@ -163,11 +170,11 @@ The application loads previously saved records when it starts.
 | Version 4.0 | Monthly expense summary |
 | Version 5.0 | Category-wise expense analysis |
 | Version 6.0 | Monthly budget management |
+| Version 7.0 | Search and filter transactions |
 
 ## Future Enhancements
 
 - Input validation and error handling.
-- Search and filter transactions.
 - Date-wise expense reports.
 - Graphical representation of expenses.
 - Improved user interface.
@@ -187,4 +194,4 @@ GitHub: https://github.com/Renuga-devi26
 
 **Project:** SpendWise – Personal Expense Tracker
 
-**Current Version:** 6.0
+**Current Version:** 7.0

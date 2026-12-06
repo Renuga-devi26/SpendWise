@@ -36,6 +36,9 @@ public class Main {
             System.out.println("7. Exit");
             System.out.println("8. Set Monthly Budget");
             System.out.println("9. View Budget Status");
+            System.out.println("10. Search Transactions by Category");
+            System.out.println("11. Filter Transactions by Type");
+            System.out.println("12. Filter Transactions by Month");
 
             System.out.print("Enter your choice: ");
             choice = sc.nextInt();
@@ -76,6 +79,18 @@ public class Main {
 
                 case 9:
                     viewBudgetStatus();
+                    break;
+
+                case 10:
+                    searchByCategory();
+                    break;
+
+                case 11:
+                    filterByType();
+                    break;
+
+                case 12:
+                    filterByMonth();
                     break;
 
                 default:
@@ -422,7 +437,6 @@ public class Main {
         String newBudget = month + "|" + year + "|" + amount;
         boolean updated = false;
 
-        // Update the budget if that month already exists
         for (int i = 0; i < budgets.size(); i++) {
 
             String[] data = budgets.get(i).split("\\|");
@@ -437,7 +451,6 @@ public class Main {
             }
         }
 
-        // Otherwise, add a new monthly budget
         if (!updated) {
             budgets.add(newBudget);
         }
@@ -447,7 +460,7 @@ public class Main {
         System.out.println("Monthly budget saved successfully!");
     }
 
-    // Save budgets permanently in budget.txt
+    // Save budgets permanently
     static void saveBudgets() {
 
         try {
@@ -480,7 +493,6 @@ public class Main {
 
         double budgetAmount = -1;
 
-        // Find the budget for the selected month
         for (String record : budgets) {
 
             String[] data = record.split("\\|");
@@ -499,7 +511,6 @@ public class Main {
             return;
         }
 
-        // Calculate expenses for the selected month
         double totalExpenses = 0;
 
         for (String record : transactions) {
@@ -536,4 +547,124 @@ public class Main {
             System.out.println("You are within your monthly budget.");
         }
     }
+
+    // Version 7.0 - Search transactions by category
+    static void searchByCategory() {
+
+        System.out.print("Enter category to search: ");
+        String category = sc.next();
+
+        boolean found = false;
+
+        System.out.println("\n--- CATEGORY SEARCH RESULTS ---");
+
+        for (String record : transactions) {
+
+            String[] data = record.split("\\|");
+
+            if (data[2].equalsIgnoreCase(category)) {
+
+                System.out.println(
+                    data[0] + " | Rs." + data[1] +
+                    " | Category: " + data[2] +
+                    " | Date: " + data[3]
+                );
+
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No transactions found for this category.");
+        }
+    }
+
+    // Version 7.0 - Filter transactions by type
+    static void filterByType() {
+
+        System.out.println("\n1. Income");
+        System.out.println("2. Expense");
+        System.out.print("Choose transaction type: ");
+
+        int choice = sc.nextInt();
+
+        String type;
+
+        if (choice == 1) {
+            type = "Income";
+        } else if (choice == 2) {
+            type = "Expense";
+        } else {
+            System.out.println("Invalid choice!");
+            return;
+        }
+
+        boolean found = false;
+
+        System.out.println("\n--- " + type.toUpperCase() + " TRANSACTIONS ---");
+
+        for (String record : transactions) {
+
+            String[] data = record.split("\\|");
+
+            if (data[0].equals(type)) {
+
+                System.out.println(
+                    data[0] + " | Rs." + data[1] +
+                    " | Category: " + data[2] +
+                    " | Date: " + data[3]
+                );
+
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No " + type.toLowerCase() + " transactions found.");
+        }
+    }
+
+    // Version 7.0 - Filter transactions by month and year
+    static void filterByMonth() {
+
+        System.out.print("Enter month (1-12): ");
+        int month = sc.nextInt();
+
+        System.out.print("Enter year: ");
+        int year = sc.nextInt();
+
+        if (month < 1 || month > 12) {
+            System.out.println("Invalid month!");
+            return;
+        }
+
+        boolean found = false;
+
+        System.out.println("\n--- MONTHLY TRANSACTIONS ---");
+        System.out.println("Month: " + month + "/" + year);
+
+        for (String record : transactions) {
+
+            String[] data = record.split("\\|");
+
+            LocalDate date = LocalDate.parse(data[3], formatter);
+
+            if (date.getMonthValue() == month &&
+                date.getYear() == year) {
+
+                System.out.println(
+                    data[0] + " | Rs." + data[1] +
+                    " | Category: " + data[2] +
+                    " | Date: " + data[3]
+                );
+
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No transactions found for this month.");
+        }
+    }
 }
+
