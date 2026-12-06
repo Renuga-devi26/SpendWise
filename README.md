@@ -9,7 +9,7 @@ The application allows users to record financial transactions, monitor spending 
 
 ### 1. Income Management
 - Add income records.
-- Select an income category.
+- Select income categories.
 - Automatically record transaction dates.
 
 ### 2. Expense Management
@@ -54,22 +54,20 @@ The application allows users to record financial transactions, monitor spending 
 - BufferedReader
 - LocalDate
 - DateTimeFormatter
-- Git
-- GitHub
+- Git and GitHub
 - Visual Studio Code
 
 ## Project Structure
 
 ```text
 SpendWise/
-│
 ├── Main.java
 ├── ArrayListDemo.java
 ├── README.md
 └── .gitignore
 ```
 
-### Local Data Files
+## Local Data Files
 
 The application automatically creates and uses the following files:
 
@@ -83,12 +81,10 @@ These files are generated locally and excluded from GitHub to protect personal f
 ### Prerequisites
 
 - Java Development Kit (JDK)
-- Visual Studio Code (or another Java IDE)
+- Visual Studio Code or another Java IDE
 - Git (optional, for cloning the repository)
 
 ### Step 1: Clone the Repository
-
-Open your terminal and run:
 
 ```bash
 git clone https://github.com/Renuga-devi26/SpendWise.git
