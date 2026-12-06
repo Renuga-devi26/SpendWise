@@ -26,8 +26,7 @@ The application allows users to record financial transactions, monitor spending 
 - Display the remaining balance.
 
 ### 5. Monthly Expense Summary
-- View monthly income.
-- View monthly expenses.
+- View monthly income and expenses.
 - Calculate the remaining balance for a selected month and year.
 
 ### 6. Category-wise Expense Analysis
@@ -37,9 +36,8 @@ The application allows users to record financial transactions, monitor spending 
 - Calculate each category's percentage of total expenses.
 
 ### 7. Monthly Budget Management
-- Set a monthly budget.
-- Update an existing monthly budget.
-- View the total expenses for a selected month.
+- Set and update monthly budgets.
+- View expenses for a selected month.
 - Calculate the remaining budget.
 - Display a warning when expenses exceed the budget.
 
@@ -47,10 +45,10 @@ The application allows users to record financial transactions, monitor spending 
 - Search transactions by category.
 - Filter transactions by type (Income or Expense).
 - Filter transactions by month and year.
+- Search transactions within a date range.
 
 ### 9. Input Validation and Error Handling
-- Reject zero and negative income amounts.
-- Reject zero and negative expense amounts.
+- Reject zero and negative income and expense amounts.
 - Handle invalid text entered instead of numeric values.
 - Validate menu choices.
 - Validate month and year inputs.
@@ -82,7 +80,7 @@ SpendWise/
 
 ## Local Data Files
 
-The application automatically creates and uses the following files:
+The application automatically creates and uses:
 
 - `transactions.txt` – Stores income and expense transactions.
 - `budget.txt` – Stores monthly budget information.
@@ -92,7 +90,6 @@ These files are generated locally and excluded from GitHub to protect personal f
 ## How to Run the Project
 
 ### Prerequisites
-
 - Java Development Kit (JDK)
 - Visual Studio Code or another Java IDE
 - Git (optional, for cloning the repository)
@@ -140,6 +137,7 @@ java Main
 10. Search Transactions by Category
 11. Filter Transactions by Type
 12. Filter Transactions by Month
+13. Search Transactions by Date Range
 ```
 
 ## Data Storage
@@ -184,7 +182,6 @@ The application loads previously saved records when it starts.
 
 ## Future Enhancements
 
-- Date-wise expense reports.
 - Graphical representation of expenses.
 - Improved user interface.
 - Database integration.

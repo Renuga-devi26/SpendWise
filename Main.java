@@ -1,4 +1,3 @@
-
 import java.util.Scanner;
 import java.util.ArrayList;
 import java.io.FileWriter;
@@ -7,6 +6,8 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
+import java.time.format.DateTimeParseException;
 
 public class Main {
 
@@ -17,6 +18,10 @@ public class Main {
 
     static DateTimeFormatter formatter =
             DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+    static DateTimeFormatter inputDateFormatter =
+            DateTimeFormatter.ofPattern("dd-MM-uuuu")
+                    .withResolverStyle(ResolverStyle.STRICT);
 
     public static void main(String[] args) {
 
@@ -39,6 +44,7 @@ public class Main {
             System.out.println("10. Search Transactions by Category");
             System.out.println("11. Filter Transactions by Type");
             System.out.println("12. Filter Transactions by Month");
+            System.out.println("13. Search Transactions by Date Range");
 
             System.out.print("Enter your choice: ");
             choice = readInt();
@@ -93,8 +99,12 @@ public class Main {
                     filterByMonth();
                     break;
 
+                case 13:
+                    searchByDateRange();
+                    break;
+
                 default:
-                    System.out.println("Invalid choice! Please choose 1-12.");
+                    System.out.println("Invalid choice! Please choose 1-13.");
             }
 
         } while (choice != 7);
@@ -778,4 +788,89 @@ public class Main {
             );
         }
     }
+
+    // Version 9.0 - Search transactions between two dates (inclusive)
+    static void searchByDateRange() {
+
+        LocalDate startDate;
+        LocalDate endDate;
+
+        // Read and validate the start date
+        while (true) {
+
+            System.out.print("Enter start date (dd-MM-yyyy): ");
+            String startText = sc.next();
+
+            try {
+                startDate = LocalDate.parse(startText, inputDateFormatter);
+                break;
+
+            } catch (DateTimeParseException e) {
+                System.out.println(
+                    "Invalid date! Please use dd-MM-yyyy format."
+                );
+            }
+        }
+
+        // Read and validate the end date
+        while (true) {
+
+            System.out.print("Enter end date (dd-MM-yyyy): ");
+            String endText = sc.next();
+
+            try {
+                endDate = LocalDate.parse(endText, inputDateFormatter);
+
+                if (endDate.isBefore(startDate)) {
+                    System.out.println(
+                        "End date cannot be earlier than start date."
+                    );
+                    continue;
+                }
+
+                break;
+
+            } catch (DateTimeParseException e) {
+                System.out.println(
+                    "Invalid date! Please use dd-MM-yyyy format."
+                );
+            }
+        }
+
+        boolean found = false;
+
+        System.out.println("\n--- TRANSACTIONS BETWEEN DATES ---");
+        System.out.println(
+            "From: " + startDate.format(formatter) +
+            " To: " + endDate.format(formatter)
+        );
+
+        for (String record : transactions) {
+
+            String[] data = record.split("\\|");
+            LocalDate transactionDate =
+                    LocalDate.parse(data[3], formatter);
+
+            // Include both the start date and end date
+            if (!transactionDate.isBefore(startDate) &&
+                !transactionDate.isAfter(endDate)) {
+
+                System.out.println(
+                    data[0] + " | Rs." + data[1] +
+                    " | Category: " + data[2] +
+                    " | Date: " + data[3]
+                );
+
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println(
+                "No transactions found within this date range."
+            );
+        }
+    }
+
 }
+
